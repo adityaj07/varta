@@ -8,9 +8,9 @@ function RouteComponent() {
   const { session } = Route.useRouteContext();
 
   return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome {session.data?.user.name}</p>
+    <div className="wrapper">
+      <h1 className="heading-xl">Dashboard</h1>
+      <p className="paragraph">Welcome back, {session.data?.user.name}.</p>
     </div>
   );
 }
