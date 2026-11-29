@@ -122,7 +122,8 @@ varta/
 - `bun run dev:web`: Start only the web application
 - `bun run dev:server`: Start only the server
 - `bun run check-types`: Check TypeScript types across all apps
-- `bun run test`: Run all package tests
+- `bun run test`: Run all package tests (no auth test database required)
+- `bun run test:auth`: Run Better Auth E2E tests against `TEST_DATABASE_URL` (local/loopback by default; see `docs/ENVIRONMENT.md`)
 - `bun run db:push`: Push schema changes (throwaway local experiments only)
 - `bun run db:generate`: Generate database client/types
 - `bun run db:migrate`: Create/apply database migrations (source of truth)

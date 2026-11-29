@@ -1,5 +1,6 @@
 import type { Database } from "@varta/db";
 import { betterAuth } from "better-auth";
+import { createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 
 export type AuthConfig = {
@@ -28,6 +29,30 @@ export function createAuth(
         secure: env.NODE_ENV === "production",
         httpOnly: true,
       },
+    },
+    hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        // Keep the token available to server-side auth.api calls, but not to
+        // browser-facing JSON responses. Cookies remain the browser transport.
+        if (!ctx.request) return;
+
+        const returned = ctx.context.returned;
+        if (!returned || typeof returned !== "object") return;
+
+        if (ctx.path === "/sign-up/email" || ctx.path === "/sign-in/email") {
+          const response = returned as Record<string, unknown>;
+          if ("token" in response) delete response.token;
+          return;
+        }
+
+        if (ctx.path === "/get-session") {
+          const response = returned as Record<string, unknown>;
+          const session = response.session;
+          if (session && typeof session === "object" && "token" in session) {
+            delete (session as Record<string, unknown>).token;
+          }
+        }
+      }),
     },
     plugins: [],
   });

@@ -6,6 +6,8 @@ out
 dist
 *.tgz
 /prisma/generated
+# generated auth schema for manual diff/review
+/prisma/auth.generated.prisma
 
 # code coverage
 coverage
