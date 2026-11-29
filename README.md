@@ -1,6 +1,6 @@
-# varta
+# Varta
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Router, Express, and more.
+**Varta is a real-time communication and recording workspace.** Meet in spaces, capture conversations, and turn them into organized, shareable recordings that keep everyone aligned.
 
 ## Features
 
@@ -70,7 +70,7 @@ npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
 Import shared components like this:
 
 ```tsx
-import { Button } from "@varta/ui/components/button";
+import { Button } from '@varta/ui/components/button';
 ```
 
 ### Add app-specific blocks
@@ -122,9 +122,10 @@ varta/
 - `bun run dev:web`: Start only the web application
 - `bun run dev:server`: Start only the server
 - `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:push`: Push schema changes to database
+- `bun run test`: Run all package tests
+- `bun run db:push`: Push schema changes (throwaway local experiments only)
 - `bun run db:generate`: Generate database client/types
-- `bun run db:migrate`: Run database migrations
+- `bun run db:migrate`: Create/apply database migrations (source of truth)
 - `bun run db:studio`: Open database studio UI
 - `bun run docker:build`: Build the Docker Compose images
 - `bun run docker:up`: Build and start the Docker Compose stack

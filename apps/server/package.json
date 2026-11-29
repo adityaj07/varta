@@ -8,15 +8,21 @@
     "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.mjs",
+    "test": "vitest run",
     "env:generate": "varlock codegen",
     "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/prisma/schema/auth.prisma --yes"
   },
   "dependencies": {
     "@varta/auth": "workspace:*",
+    "@varta/contracts": "workspace:*",
     "@varta/db": "workspace:*",
     "better-auth": "catalog:",
     "cors": "^2.8.6",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "varlock": "catalog:",
     "zod": "catalog:"
   },
@@ -24,9 +30,14 @@
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "catalog:",
+    "@types/supertest": "^7.2.1",
     "@varta/config": "workspace:*",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2",
     "tsdown": "^0.23.7",
     "tsx": "^4.23.15",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "unrun": "^0.3.1",
+    "vitest": "^5.1.2"
   }
 }
