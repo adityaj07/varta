@@ -43,7 +43,7 @@ function removeAmbientPostgresConfig(env: NodeJS.ProcessEnv): void {
 }
 
 function fail(message: string): never {
-  console.error(`[test:auth] ${message}`);
+  console.error(`[test:integration] ${message}`);
   process.exit(1);
 }
 
@@ -81,14 +81,14 @@ try {
 
 removeAmbientPostgresConfig(process.env);
 
-console.log("[test:auth] verifying test database identity");
+console.log("[test:integration] verifying integration database identity");
 try {
   await verifyTestDatabaseIdentity(target);
 } catch (error) {
   fail(
     error instanceof TestDatabaseConfigError
       ? error.message
-      : "Auth E2E database preflight failed.",
+      : "Integration database preflight failed.",
   );
 }
 
@@ -96,17 +96,17 @@ const childEnv: NodeJS.ProcessEnv = {
   ...process.env,
   DATABASE_URL: target.connectionString,
   NODE_ENV: "test",
-  AUTH_E2E_REQUIRED: "1",
+  TEST_DATABASE_REQUIRED: "1",
 };
 
-console.log("[test:auth] deploying migrations");
+console.log("[test:integration] deploying migrations");
 run(process.execPath, ["run", "db:migrate:deploy"], dbDir, childEnv, "prisma migrate deploy");
 
-console.log("[test:auth] running Better Auth E2E tests");
+console.log("[test:integration] running integration tests");
 run(
   process.execPath,
-  ["x", "vitest", "run", "--config", "vitest.auth.config.ts"],
+  ["x", "vitest", "run", "--config", "vitest.integration.config.ts"],
   serverDir,
   childEnv,
-  "auth E2E tests",
+  "integration tests",
 );

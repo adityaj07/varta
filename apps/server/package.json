@@ -9,11 +9,12 @@
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.mjs",
     "test": "vitest run",
-    "test:auth": "varlock run -- bun run scripts/test-auth.ts",
+    "test:integration": "varlock run -- bun run scripts/test-integration.ts",
     "env:generate": "varlock codegen",
     "auth:generate": "varlock run -- bun x auth@1.7.22 generate --config src/services.ts --output ../../packages/db/prisma/auth.generated.prisma --yes"
   },
   "dependencies": {
+    "@scalar/express-api-reference": "^0.10.43",
     "@varta/auth": "workspace:*",
     "@varta/contracts": "workspace:*",
     "@varta/db": "workspace:*",
@@ -25,9 +26,11 @@
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "varlock": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zod-openapi": "^6.0.3"
   },
   "devDependencies": {
+    "@scalar/openapi-parser": "^0.29.29",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "catalog:",

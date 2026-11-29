@@ -1,4 +1,3 @@
-import { toNodeHandler } from "better-auth/node";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -6,9 +5,8 @@ import helmet from "helmet";
 import { ENV } from "./env.server";
 import { errorHandler } from "./http/error-handler";
 import { notFound } from "./http/not-found";
-import { apiLimiter } from "./http/rate-limit";
 import { httpLogger } from "./lib/logger";
-import { auth } from "./services";
+import { appRoutes, authRoutes } from "./routes";
 
 export function createApp() {
   const app = express();
@@ -33,8 +31,7 @@ export function createApp() {
     }),
   );
 
-  // Better Auth verifies the raw request body.
-  app.all("/api/auth{/*path}", toNodeHandler(auth));
+  app.use(authRoutes);
 
   app.use(express.json({ limit: "1mb" }));
 
@@ -42,7 +39,7 @@ export function createApp() {
     res.status(200).json({ data: { status: "ok" } });
   });
 
-  app.use("/api/v1", apiLimiter);
+  app.use(appRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

@@ -21,11 +21,3 @@ export const apiLimiter = rateLimit({
   legacyHeaders: false,
   handler: limitHandler,
 });
-
-export const sensitiveLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  handler: limitHandler,
-});

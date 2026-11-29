@@ -7,6 +7,7 @@ import { errorHandler } from "../src/http/error-handler";
 import { getAuth, requireAuth } from "../src/http/middleware/require-auth";
 import { httpLogger } from "../src/lib/logger";
 import { auth, db } from "../src/services";
+import { assertIntegrationDatabase } from "./support/test-database";
 
 const app = createApp();
 const origin = "http://localhost:3001";
@@ -35,23 +36,8 @@ function normalizeUrl(raw: string | undefined): string | null {
   }
 }
 
-function configuredDatabaseName(): string | null {
-  const raw = process.env.DATABASE_URL;
-  if (!raw) return null;
-
-  try {
-    const name = decodeURIComponent(new URL(raw).pathname.replace(/^\//, ""));
-    return name || null;
-  } catch {
-    return null;
-  }
-}
-
-const authE2ERequired = process.env.AUTH_E2E_REQUIRED === "1";
 const configuredUrl = normalizeUrl(process.env.DATABASE_URL);
 const testDatabaseUrl = normalizeUrl(process.env.TEST_DATABASE_URL);
-const databaseName = configuredDatabaseName();
-const testDatabase = databaseName?.endsWith("_test") ?? false;
 
 let userId = "";
 let signupAgent: ReturnType<typeof request.agent> | undefined;
@@ -80,26 +66,12 @@ function cookieHeader(cookies: string[]): string {
 
 describe("Better Auth email/password lifecycle", () => {
   beforeAll(async () => {
-    if (!authE2ERequired) {
-      throw new Error(
-        "Auth E2E tests must be run through `bun run test:auth`, which performs " +
-          "database safety validation and preflight checks.",
-      );
-    }
     if (!configuredUrl || !testDatabaseUrl || configuredUrl !== testDatabaseUrl) {
       throw new Error(
         "Auth E2E tests require DATABASE_URL to match the validated TEST_DATABASE_URL.",
       );
     }
-    if (!testDatabase || !databaseName) {
-      throw new Error(
-        "Auth E2E tests require DATABASE_URL to target a dedicated *_test database. " +
-          "Run `bun run test:auth`.",
-      );
-    }
-
-    const result = await db.$queryRaw<Array<{ db: string }>>`SELECT current_database() AS db`;
-    expect(result[0]?.db).toBe(databaseName);
+    await assertIntegrationDatabase();
 
     await db.verification.deleteMany({
       where: { identifier: { startsWith: prefix } },

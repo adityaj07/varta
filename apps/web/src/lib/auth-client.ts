@@ -2,17 +2,10 @@ import { createAuthClient } from "better-auth/react";
 
 import { ENV } from "../env";
 
-function getServerUrl(url: string) {
-  const processEnv = typeof process === "undefined" ? undefined : process.env;
-  if (typeof window === "undefined" && processEnv?.SERVER_URL) {
-    return processEnv.SERVER_URL.endsWith("/")
-      ? processEnv.SERVER_URL.slice(0, -1)
-      : processEnv.SERVER_URL;
-  }
-
-  return url.endsWith("/") ? url.slice(0, -1) : url;
-}
+const serverUrl = ENV.VITE_SERVER_URL.endsWith("/")
+  ? ENV.VITE_SERVER_URL.slice(0, -1)
+  : ENV.VITE_SERVER_URL;
 
 export const authClient = createAuthClient({
-  baseURL: new URL("/api/auth", getServerUrl(ENV.VITE_SERVER_URL)).toString(),
+  baseURL: new URL("/api/auth", serverUrl).toString(),
 });

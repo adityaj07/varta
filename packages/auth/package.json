@@ -10,8 +10,7 @@
   },
   "dependencies": {
     "@varta/db": "workspace:*",
-    "better-auth": "catalog:",
-    "zod": "catalog:"
+    "better-auth": "catalog:"
   },
   "devDependencies": {
     "@varta/config": "workspace:*",

@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 
 // Database-backed E2E tests need the dedicated test PostgreSQL database and
-// run through `bun run test:auth`. They are excluded here so the default suite
+// run through `bun run test:integration`. They are excluded here so the default suite
 // never connects to the test database or runs migrations.
 export default defineConfig({
   test: {

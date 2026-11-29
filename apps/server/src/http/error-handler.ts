@@ -4,6 +4,10 @@ import { ZodError } from "zod";
 
 import { AppError, ERROR_CODES } from "../lib/errors";
 
+function isBodyParserError(error: unknown): error is SyntaxError & { type: "entity.parse.failed" } {
+  return error instanceof SyntaxError && "type" in error && error.type === "entity.parse.failed";
+}
+
 function validationDetails(error: ZodError): Record<string, string> {
   return error.issues.reduce<Record<string, string>>((details, issue) => {
     const key = issue.path.join(".") || "_root";
@@ -19,6 +23,19 @@ export const errorHandler: ErrorRequestHandler = (error, req, res, next) => {
   }
 
   const requestId = String(req.id ?? "");
+
+  if (isBodyParserError(error)) {
+    req.log.info({ err: error }, "invalid JSON body");
+    res.status(ERROR_CODES.VALIDATION_ERROR.status).json({
+      error: {
+        code: "VALIDATION_ERROR",
+        message: ERROR_CODES.VALIDATION_ERROR.message,
+        details: { _root: "Invalid JSON body." },
+        requestId,
+      },
+    });
+    return;
+  }
 
   if (error instanceof ZodError) {
     req.log.info({ err: error }, "validation failed");

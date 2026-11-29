@@ -6,7 +6,13 @@ import {
   createOwnerMembership,
   createWorkspace as createWorkspaceRecord,
   isWorkspaceSlugConflict,
+  listForUser,
 } from "./workspaces.repository";
+import {
+  toWorkspaceAccess,
+  type WorkspaceAccess,
+  type WorkspaceRecord,
+} from "./workspaces.mapper";
 import { slugifyWorkspaceName, workspaceSlugCandidate } from "./workspaces.slug";
 
 const MAX_SLUG_ATTEMPTS = 20;
@@ -16,36 +22,9 @@ export type CreateWorkspaceInput = {
   name: string;
 };
 
-export type WorkspaceSummary = {
-  id: string;
-  name: string;
-  slug: string;
-  logoKey: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-function toWorkspaceSummary(workspace: {
-  id: string;
-  name: string;
-  slug: string;
-  logoKey: string | null;
-  createdAt: Date;
-  updatedAt: Date;
-}): WorkspaceSummary {
-  return {
-    id: workspace.id,
-    name: workspace.name,
-    slug: workspace.slug,
-    logoKey: workspace.logoKey,
-    createdAt: workspace.createdAt,
-    updatedAt: workspace.updatedAt,
-  };
-}
-
 export async function createWorkspace(
   input: CreateWorkspaceInput,
-): Promise<WorkspaceSummary> {
+): Promise<WorkspaceRecord> {
   const name = input.name.trim();
   if (!name) {
     throw new AppError(
@@ -74,7 +53,7 @@ export async function createWorkspace(
           userId: input.userId,
         });
 
-        return toWorkspaceSummary(workspace);
+        return workspace;
       });
     } catch (error) {
       if (isWorkspaceSlugConflict(error)) continue;
@@ -86,5 +65,12 @@ export async function createWorkspace(
     "CONFLICT",
     { slug: "Workspace slug is unavailable." },
     "Could not create a unique workspace slug.",
+  );
+}
+
+export async function listWorkspaces(userId: string): Promise<WorkspaceAccess[]> {
+  const memberships = await listForUser(userId);
+  return memberships.map((membership) =>
+    toWorkspaceAccess(membership.workspace, membership.role),
   );
 }

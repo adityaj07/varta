@@ -6,17 +6,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createWorkspace } from "../src/modules/workspaces/workspaces.service";
 import { slugifyWorkspaceName } from "../src/modules/workspaces/workspaces.slug";
 import { db } from "../src/services";
+import { assertIntegrationDatabase } from "./support/test-database";
 
 const prefix = `wsp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-const databaseName = (() => {
-  const raw = process.env.DATABASE_URL;
-  if (!raw) return null;
-  try {
-    return decodeURIComponent(new URL(raw).pathname.replace(/^\//, "")) || null;
-  } catch {
-    return null;
-  }
-})();
 
 async function createUser(label: string) {
   return db.user.create({
@@ -40,19 +32,7 @@ async function cleanup() {
 
 describe("Workspace creation", () => {
   beforeAll(async () => {
-    if (process.env.AUTH_E2E_REQUIRED !== "1") {
-      throw new Error(
-        "Workspace integration tests must run through the guarded `test:auth` runner.",
-      );
-    }
-    if (!databaseName?.endsWith("_test")) {
-      throw new Error(
-        "Workspace integration tests require DATABASE_URL to target a *_test database.",
-      );
-    }
-
-    const result = await db.$queryRaw<Array<{ db: string }>>`SELECT current_database() AS db`;
-    expect(result[0]?.db).toBe(databaseName);
+    await assertIntegrationDatabase();
     await cleanup();
   });
 

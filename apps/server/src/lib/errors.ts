@@ -17,6 +17,10 @@ export const ERROR_CODES = {
     status: StatusCodes.HTTP_404_NOT_FOUND,
     message: "Resource not found.",
   },
+  WORKSPACE_NOT_FOUND: {
+    status: StatusCodes.HTTP_404_NOT_FOUND,
+    message: "Workspace not found.",
+  },
   CONFLICT: {
     status: StatusCodes.HTTP_409_CONFLICT,
     message: "Request conflicts with the current state.",
