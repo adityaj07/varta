@@ -16,13 +16,31 @@
 **/.expo
 **/.vercel
 *.log
+coverage
+
+# Local-only docs and editor/agent tooling
+docs
+.agents
+.github
+.vscode
+.zed
+**/*.md
+bts.jsonc
+opencode.jsonc
 
 Dockerfile
 **/Dockerfile
 docker-compose.yml
 
-# Env value files stay out of COPY layers; runtime env comes from compose env_file,
-# build-time configuration uses BuildKit secrets; public values use build args
+# Generated locally; rebuild inside the image instead of copying stale output.
+packages/db/prisma/generated
+apps/web/src/env.ts
+apps/server/src/env.ts
+packages/db/src/env.ts
+apps/web/src/routeTree.gen.ts
+
+# Env value files stay out of COPY layers. Runtime values come from Compose;
+# public build-time values use build args; generated env proxies are rebuilt.
 **/.env
 **/.env.*
 !**/.env.example

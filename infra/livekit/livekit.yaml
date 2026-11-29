@@ -1,0 +1,12 @@
+# Local self-hosted LiveKit server.
+# Run with host networking locally; Compose supplies --bind and --node-ip.
+# API credentials are supplied at runtime via LIVEKIT_KEYS; never put secrets here.
+port: 7880
+rtc:
+  tcp_port: 7881
+  # A single multiplexed UDP port is simpler than a 50000-60000 range locally.
+  udp_port: 7882
+  use_external_ip: false
+  enable_loopback_candidate: true
+logging:
+  level: info
