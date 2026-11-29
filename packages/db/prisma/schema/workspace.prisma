@@ -1,0 +1,37 @@
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+// Application flows must create exactly one OWNER. The migration adds a
+// partial unique index enforcing at most one OWNER per workspace. Future
+// membership flows must not remove or transfer the last OWNER.
+model Workspace {
+  id          String                @id
+  name        String
+  slug        String                @unique
+  logoKey     String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  memberships WorkspaceMembership[]
+
+  @@map("workspace")
+}
+
+model WorkspaceMembership {
+  id          String        @id
+  workspaceId String
+  userId      String
+  role        WorkspaceRole
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  // User deletion is disabled today. If enabled, owned workspaces must be
+  // transferred or deleted before this cascade can run.
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_membership")
+}

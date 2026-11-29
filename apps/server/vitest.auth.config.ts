@@ -4,6 +4,6 @@ import { defineConfig } from "vitest/config";
 // Prisma migration deployment. The default config excludes this suite.
 export default defineConfig({
   test: {
-    include: ["tests/auth.e2e.test.ts"],
+    include: ["tests/*.e2e.test.ts"],
   },
 });
