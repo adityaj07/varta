@@ -1,11 +1,26 @@
+import express from "express";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createApp } from "../src/app";
+import { errorHandler } from "../src/http/error-handler";
+import { getAuth, requireAuth } from "../src/http/middleware/require-auth";
+import { httpLogger } from "../src/lib/logger";
 import { auth, db } from "../src/services";
 
 const app = createApp();
 const origin = "http://localhost:3001";
+
+// The protected route exists only in tests; production does not expose a
+// diagnostic authentication endpoint.
+const protectedApp = express();
+protectedApp.use(httpLogger);
+protectedApp.get("/protected", requireAuth, (req, res) => {
+  const { userId } = getAuth(req);
+  res.status(200).json({ data: { userId } });
+});
+protectedApp.use(errorHandler);
+
 const prefix = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const email = `${prefix}@example.com`;
 const password = "Varta-E2E-Password-123!";
@@ -190,6 +205,63 @@ describe("Better Auth email/password lifecycle", () => {
     expect(sessionResponse.body.session.userId).toBe(userId);
   });
 
+  it("returns 401 with the error envelope when no protected session exists", async () => {
+    const missing = await request(protectedApp).get("/protected");
+
+    expect(missing.status).toBe(401);
+    expect(missing.body.error).toMatchObject({
+      code: "UNAUTHENTICATED",
+      message: "Authentication required.",
+      details: null,
+    });
+    expect(missing.body.error.requestId).toBe(missing.headers["x-request-id"]);
+
+    const invalid = await request(protectedApp)
+      .get("/protected")
+      .set("Cookie", "better-auth.session_token=invalid");
+
+    expect(invalid.status).toBe(401);
+    expect(invalid.body.error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("returns the Better Auth user id and ignores a supplied user id", async () => {
+    const signIn = await request(app)
+      .post("/api/auth/sign-in/email")
+      .set("Origin", origin)
+      .send({ email, password });
+
+    expect(signIn.status).toBe(200);
+    const authenticatedUserId = signIn.body.user.id;
+
+    const response = await request(protectedApp)
+      .get("/protected")
+      .set("Cookie", cookieHeader(setCookies(signIn)))
+      .query({ userId: "fake-user-id" });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ data: { userId: authenticatedUserId } });
+    expect(response.body.data.userId).not.toBe("fake-user-id");
+  });
+
+  it("does not convert an unexpected session lookup failure into 401", async () => {
+    const getSession = vi
+      .spyOn(auth.api, "getSession")
+      .mockRejectedValueOnce(new Error("simulated session lookup failure"));
+
+    try {
+      const response = await request(protectedApp).get("/protected");
+
+      expect(response.status).toBe(500);
+      expect(response.body.error).toMatchObject({
+        code: "INTERNAL_ERROR",
+        message: "Something went wrong.",
+        details: null,
+      });
+    } finally {
+      getSession.mockRestore();
+    }
+  });
+
   it("keeps the token available to server-side auth API calls", async () => {
     const result = await auth.api.signInEmail({ body: { email, password } });
     expect(typeof result.token).toBe("string");
@@ -340,6 +412,12 @@ describe("Better Auth email/password lifecycle", () => {
       where: { id: session!.id },
       data: { expiresAt: new Date(Date.now() - 1_000) },
     });
+
+    const protectedResponse = await request(protectedApp)
+      .get("/protected")
+      .set("Cookie", cookieHeader(setCookies(signIn)));
+    expect(protectedResponse.status).toBe(401);
+    expect(protectedResponse.body.error.code).toBe("UNAUTHENTICATED");
 
     const response = await agent.get("/api/auth/get-session").set("Origin", origin);
     expect(response.status).toBe(200);
